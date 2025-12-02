@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>云静自习室 - 智慧学习空间</title>
+    <meta name="description" content="云静自习室是一个集座位预约、学习社交、资源共享于一体的智能自习室管理平台">
+    <meta name="keywords" content="自习室,座位预约,学习搭子,资料共享,智慧学习">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h1>云静自习室</h1>
+                <span class="nav-subtitle">闲敲棋子落灯花</span>
+            </div>
+            <div class="nav-menu">
+                <a href="#home" class="nav-link active">首页</a>
+                <a href="#booking" class="nav-link">预约</a>
+                <a href="#resources" class="nav-link">资料墙</a>
+                <a href="#matching" class="nav-link">找搭子</a>
+                <a href="#profile" class="nav-link">个人中心</a>
+            </div>
+            <div class="nav-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容 -->
+    <main class="main-content">
+        <!-- 首页 -->
+        <section id="home" class="page active">
+            <div class="scroll-header">
+                <div class="bamboo-bg"></div>
+                <h1 class="app-title">云静自习室</h1>
+                <p class="app-subtitle">闲敲棋子落灯花</p>
+            </div>
+
+            <div class="container">
+                <!-- 功能卡片 -->
+                <div class="function-cards">
+                    <div class="card wood-texture" data-page="booking">
+                        <div class="card-icon">📚</div>
+                        <div class="card-content">
+                            <h3 class="card-title">座位预约</h3>
+                            <p class="card-desc">快速预约心仪座位</p>
+                        </div>
+                        <div class="card-hover-effect"></div>
+                    </div>
+
+                    <div class="card wood-texture" data-page="matching">
+                        <div class="card-icon">👥</div>
+                        <div class="card-content">
+                            <h3 class="card-title">搭子寻伴</h3>
+                            <p class="card-desc">寻找学习伙伴</p>
+                        </div>
+                        <div class="card-hover-effect"></div>
+                    </div>
+
+                    <div class="card wood-texture" data-page="resources">
+                        <div class="card-icon">📖</div>
+                        <div class="card-content">
+                            <h3 class="card-title">资料共享</h3>
+                            <p class="card-desc">分享学习资料</p>
+                        </div>
+                        <div class="card-hover-effect"></div>
+                    </div>
+                </div>
+
+                <!-- 房间列表 -->
+                <div class="section">
+                    <div class="section-header">
+                        <h2 class="section-title">自习室</h2>
+                        <p class="section-subtitle">选择合适的学习环境</p>
+                    </div>
+                    
+                    <div class="room-list" id="roomList">
+                        <div class="loading">
+                            <div class="loading-drop"></div>
+                            <span>加载中...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 今日预约 -->
+                <div class="section" id="todayBookingsSection" style="display: none;">
+                    <div class="section-header">
+                        <h2 class="section-title">今日预约</h2>
+                        <p class="section-subtitle" id="currentDate"></p>
+                    </div>
+                    
+                    <div class="booking-list" id="todayBookings"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 预约页面 -->
+        <section id="booking" class="page">
+            <div class="page-header">
+                <h2 class="page-title">座位预约</h2>
+            </div>
+
+            <div class="container">
+                <!-- 座位地图 -->
+                <div class="seat-map-section">
+                    <div class="seat-map-container">
+                        <div class="toolbar">
+                            <div class="room-info">
+                                <span class="room-name" id="currentRoomName">一楼自习室</span>
+                                <span class="room-floor">1楼</span>
+                            </div>
+                            <div class="toolbar-actions">
+                                <button class="action-btn" onclick="refreshSeatMap()">🔄</button>
+                                <button class="action-btn" onclick="resetView()">⚡</button>
+                            </div>
+                        </div>
+                        
+                        <canvas id="seatCanvas" class="seat-canvas" width="800" height="600"></canvas>
+                        
+                        <!-- 图例 -->
+                        <div class="legend">
+                            <div class="legend-item">
+                                <div class="legend-icon available"></div>
+                                <span class="legend-text">空闲</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-icon occupied"></div>
+                                <span class="legend-text">使用中</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-icon reserved"></div>
+                                <span class="legend-text">已预约</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-icon leave-protection"></div>
+                                <span class="legend-text">离座保护</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 预约表单 -->
+                <div class="booking-form">
+                    <div class="form-item">
+                        <label class="form-label">选择日期</label>
+                        <input type="date" id="bookingDate" class="form-input">
+                    </div>
+
+                    <div class="form-item">
+                        <label class="form-label">开始时间</label>
+                        <input type="time" id="startTime" class="form-input">
+                    </div>
+
+                    <div class="form-item">
+                        <label class="form-label">结束时间</label>
+                        <input type="time" id="endTime" class="form-input">
+                    </div>
+
+                    <div id="selectedSeat" class="selected-seat" style="display: none;">
+                        <span class="seat-info">已选择: <span id="selectedSeatNumber"></span>号座位</span>
+                    </div>
+
+                    <button class="btn submit-btn" onclick="submitBooking()">确认预约</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 资料墙页面 -->
+        <section id="resources" class="page">
+            <div class="page-header">
+                <h2 class="page-title">资料墙</h2>
+            </div>
+
+            <div class="container">
+                <!-- 筛选栏 -->
+                <div class="filter-bar">
+                    <select id="subjectFilter" class="filter-select">
+                        <option value="">全部学科</option>
+                        <option value="数学">数学</option>
+                        <option value="英语">英语</option>
+                        <option value="计算机">计算机</option>
+                        <option value="物理">物理</option>
+                        <option value="化学">化学</option>
+                    </select>
+                    
+                    <div class="sort-tabs">
+                        <button class="sort-tab active" data-sort="latest">最新</button>
+                        <button class="sort-tab" data-sort="popular">热门</button>
+                    </div>
+                </div>
+
+                <!-- 资料列表 -->
+                <div class="resource-list" id="resourceList">
+                    <div class="loading">
+                        <div class="loading-drop"></div>
+                        <span>加载中...</span>
+                    </div>
+                </div>
+
+                <!-- 上传按钮 -->
+                <button class="upload-fab" onclick="showUploadModal()">+</button>
+            </div>
+        </section>
+
+        <!-- 搭子匹配页面 -->
+        <section id="matching" class="page">
+            <div class="matching-header">
+                <h2 class="page-title">寻找学习搭子</h2>
+                <p class="page-subtitle">找到志同道合的学习伙伴</p>
+            </div>
+
+            <div class="container">
+                <!-- 偏好设置 -->
+                <div class="preferences-section">
+                    <h3 class="section-title">设置学习偏好</h3>
+                    
+                    <div class="preference-item">
+                        <label class="preference-label">学习目标</label>
+                        <div class="checkbox-group" id="studyGoals">
+                            <label class="checkbox-item">
+                                <input type="checkbox" value="考研"> 考研
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" value="四六级"> 四六级
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" value="期末考试"> 期末考试
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" value="技能提升"> 技能提升
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="preference-item">
+                        <label class="preference-label">偏好时间</label>
+                        <div class="checkbox-group" id="preferredTimes">
+                            <label class="checkbox-item">
+                                <input type="checkbox" value="早晨"> 早晨
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" value="上午"> 上午
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" value="下午"> 下午
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" value="晚上"> 晚上
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="preference-item">
+                        <label class="preference-label">专注程度</label>
+                        <div class="radio-group" id="focusLevel">
+                            <label class="radio-item">
+                                <input type="radio" name="focus" value="high"> 高度专注
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="focus" value="medium" checked> 中等专注
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="focus" value="low"> 轻松学习
+                            </label>
+                        </div>
+                    </div>
+
+                    <button class="btn search-btn" onclick="searchMatches()">寻找搭子</button>
+                </div>
+
+                <!-- 匹配结果 -->
+                <div class="matches-section" id="matchesSection" style="display: none;">
+                    <h3 class="section-title">匹配结果</h3>
+                    <div class="matches-list" id="matchesList"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 个人中心页面 -->
+        <section id="profile" class="page">
+            <div class="container">
+                <!-- 用户信息卡片 -->
+                <div class="user-card">
+                    <div class="user-info" id="userInfo">
+                        <img class="avatar" src="https://via.placeholder.com/120" alt="头像">
+                        <div class="user-details">
+                            <h3 class="nickname">学习者</h3>
+                            <p class="user-id">欢迎使用云静自习室</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 学习统计 -->
+                <div class="stats-section">
+                    <div class="stats-card">
+                        <div class="stat-item">
+                            <span class="stat-number">0</span>
+                            <span class="stat-label">学习时长(小时)</span>
+                        </div>
+                        <div class="stat-divider"></div>
+                        <div class="stat-item">
+                            <span class="stat-number">0</span>
+                            <span class="stat-label">书币积分</span>
+                        </div>
+                        <div class="stat-divider"></div>
+                        <div class="stat-item">
+                            <span class="stat-number">0</span>
+                            <span class="stat-label">预约次数</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 功能菜单 -->
+                <div class="menu-section">
+                    <div class="menu-item" onclick="showMyBookings()">
+                        <div class="menu-icon">📅</div>
+                        <span class="menu-title">我的预约</span>
+                        <span class="menu-arrow">→</span>
+                    </div>
+                    <div class="menu-item" onclick="showMyGroups()">
+                        <div class="menu-icon">👥</div>
+                        <span class="menu-title">我的小组</span>
+                        <span class="menu-arrow">→</span>
+                    </div>
+                    <div class="menu-item" onclick="showMyResources()">
+                        <div class="menu-icon">📚</div>
+                        <span class="menu-title">我的资料</span>
+                        <span class="menu-arrow">→</span>
+                    </div>
+                    <div class="menu-item" onclick="showSettings()">
+                        <div class="menu-icon">⚙️</div>
+                        <span class="menu-title">设置</span>
+                        <span class="menu-arrow">→</span>
+                    </div>
+                </div>
+
+                <!-- 底部信息 -->
+                <div class="footer-info">
+                    <p class="app-version">云静自习室 v1.0.0</p>
+                    <div class="footer-links">
+                        <a href="#" onclick="showPrivacy()">隐私政策</a>
+                        <span class="divider">|</span>
+                        <a href="#" onclick="showTerms()">用户协议</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 模态框 -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- 提示框 -->
+    <div id="toast" class="toast"></div>
+
+    <!-- 脚本文件 -->
+    <script src="js/utils.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/seatMap.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</h
